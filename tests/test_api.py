@@ -33,3 +33,15 @@ def test_query_returns_answer_and_sources(client: TestClient) -> None:
 def test_query_validates_input(client: TestClient) -> None:
     res = client.post("/query", json={"question": "hi", "top_k": 50})
     assert res.status_code == 422
+
+
+def test_query_accepts_hybrid_retrieval(client: TestClient) -> None:
+    body = {"question": "unconfirmed permissions", "top_k": 2, "retrieval": "hybrid"}
+    res = client.post("/query", json=body)
+    assert res.status_code == 200
+    assert res.json()["sources"][0]["file_name"] == "access-control.md"
+
+
+def test_query_rejects_unknown_retrieval_mode(client: TestClient) -> None:
+    res = client.post("/query", json={"question": "leave days", "retrieval": "graph"})
+    assert res.status_code == 422

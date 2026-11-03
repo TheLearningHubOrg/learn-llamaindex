@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from llama_index.core import VectorStoreIndex
+from llama_index.core.query_engine import RetrieverQueryEngine
 
 from app import config, index, ingest
+from app.hybrid import build_hybrid_retriever
 
 
 @dataclass
@@ -40,8 +42,21 @@ class RagService:
     def node_count(self) -> int:
         return len(self.index.docstore.docs)
 
-    def ask(self, question: str, top_k: int = 3, category: str | None = None) -> Answer:
-        engine = index.make_query_engine(self.index, top_k=top_k, category=category)
+    def ask(
+        self,
+        question: str,
+        top_k: int = 3,
+        category: str | None = None,
+        retrieval: str = "vector",
+    ) -> Answer:
+        if retrieval == "hybrid":
+            # RRF scores are small (about 1/60), so the cosine cutoff does not apply here.
+            engine = RetrieverQueryEngine.from_args(
+                build_hybrid_retriever(self.index, top_k=top_k, category=category),
+                response_mode="compact",
+            )
+        else:
+            engine = index.make_query_engine(self.index, top_k=top_k, category=category)
         response = engine.query(question)
         sources = [
             Source(

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from typing import Literal
 
 from fastapi import FastAPI, Request
 from pydantic import BaseModel, Field
@@ -27,6 +28,7 @@ class QueryIn(BaseModel):
     question: str = Field(min_length=3, max_length=500)
     top_k: int = Field(default=3, ge=1, le=10)
     category: str | None = None
+    retrieval: Literal["vector", "hybrid"] = "vector"
 
 
 @app.get("/health")
@@ -38,4 +40,6 @@ def health(request: Request) -> dict[str, object]:
 @app.post("/query")
 def query(body: QueryIn, request: Request) -> dict[str, object]:
     rag: RagService = request.app.state.rag
-    return asdict(rag.ask(body.question, top_k=body.top_k, category=body.category))
+    return asdict(
+        rag.ask(body.question, top_k=body.top_k, category=body.category, retrieval=body.retrieval)
+    )
