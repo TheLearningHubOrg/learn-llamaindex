@@ -1,11 +1,37 @@
+# Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Kept from the previous .gitignore
 *$py.class
 *.so
 .Python
-build/
 develop-eggs/
-dist/
 downloads/
 eggs/
 .eggs/
@@ -16,17 +42,12 @@ sdist/
 var/
 wheels/
 share/python-wheels/
-*.egg-info/
 .installed.cfg
 *.egg
 MANIFEST
-
-.pytest_cache/
-.coverage
-htmlcov/
-.mypy_cache/
-.env
 .venv
 env/
-venv/
 ENV/
+
+# Persisted LlamaIndex storage (rebuild from data/)
+storage/
