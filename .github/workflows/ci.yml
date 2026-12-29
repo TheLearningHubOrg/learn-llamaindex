@@ -39,6 +39,8 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
+      - name: Download NLTK stopwords data
+        run: python -c "import nltk; nltk.download('stopwords', quiet=True)"
       - name: Test
         run: pytest -q
       - name: Build check (byte-compile every module)
